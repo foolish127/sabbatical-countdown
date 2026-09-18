@@ -8,9 +8,10 @@ Everything lives in `index.html`: no build step, no dependencies, no tracking.
 ## What it shows
 
 - Live days / hours / minutes / seconds to the final class bell
-- Semester progress bar (Aug 26 → Dec 8, 2026)
-- MWF class days remaining (Hanieh teaches Mon/Wed/Fri), minus Labor Day (Sep 7)
-  and Thanksgiving break (Nov 23-27)
+- Semester progress bar measured in class days: 40 Mon/Wed/Fri classes, Wed Aug 26 to
+  Fri Dec 4, skipping Labor Day (Sep 7), Thanksgiving week, and Mon Dec 7 (assumed
+  not to meet)
+- Class days remaining
 - Weeks left, Mondays left
 - Sabbatical span: Dec 8, 2026 → Wed Aug 25, 2027, the assumed first day of Fall 2027
   (last Wednesday of August; UD hasn't published the 2027-28 calendar yet)

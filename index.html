@@ -139,12 +139,12 @@
   <div class="celebrate" id="celebrate">🎉 Class dismissed.<br>Sabbatical begins. 🎉</div>
 
   <p class="target">Target: <strong>Tuesday, December 8, 2026 &middot; 10:00 p.m. ET</strong>, when classes end.<br>
-  Her last lecture lands earlier: <strong>Monday, December 7</strong>.</p>
+  Her last lecture lands earlier: <strong>Friday, December 4</strong>.</p>
 
   <div class="bar-block">
-    <div class="bar-top"><span>Semester progress</span><span class="pct" id="pct">0%</span></div>
+    <div class="bar-top"><span>Semester progress: <span id="dayof">--</span></span><span class="pct" id="pct">0%</span></div>
     <div class="bar"><div class="fill" id="fill"></div></div>
-    <div class="bar-ends"><span>Aug 26: classes begin</span><span>Dec 8: classes end</span></div>
+    <div class="bar-ends"><span>Aug 26: first class</span><span>Dec 4: last class</span></div>
   </div>
 
   <div class="grid">
@@ -168,20 +168,26 @@
 <script>
 (function () {
   // Fall 2026, University of Delaware.
-  // Classes begin Wed Aug 26, 2026, 8:00 a.m. EDT  = 12:00 UTC Aug 26
-  // Classes end   Tue Dec  8, 2026, 10:00 p.m. EST = 03:00 UTC Dec 9
-  var START    = Date.UTC(2026, 7, 26, 12, 0, 0);
+  // Classes end Tue Dec 8, 2026, 10:00 p.m. EST = 03:00 UTC Dec 9
   var TARGET   = Date.UTC(2026, 11, 9, 3, 0, 0);
   // Back to teaching: first day of Fall 2027, assumed to be the last Wednesday
   // of August (Wed Aug 25, 2027, 8:00 a.m. EDT). UD hasn't published it yet.
   var SABB_END = Date.UTC(2027, 7, 25, 12, 0, 0);
 
-  // No-class weekdays during the fall term (Eastern dates).
+  // Mon / Wed / Fri days with no class (Eastern dates).
   var NO_CLASS = {
-    '2026-09-07': 1,                                                             // Labor Day
-    '2026-11-03': 1,                                                             // Election Day
-    '2026-11-23': 1, '2026-11-24': 1, '2026-11-25': 1, '2026-11-26': 1, '2026-11-27': 1  // Thanksgiving break
+    '2026-09-07': 1,                                   // Labor Day
+    '2026-11-23': 1, '2026-11-25': 1, '2026-11-27': 1, // Thanksgiving break
+    '2026-12-07': 1                                    // assumed: her course doesn't meet the Monday before classes end
   };
+
+  // Every class day of the term, first (Wed Aug 26) to last (Fri Dec 4): 40 in all.
+  var CLASS_DAYS = [];
+  for (var cur = new Date('2026-08-26T12:00:00Z'); cur <= new Date('2026-12-08T12:00:00Z'); cur = new Date(cur.getTime() + 86400000)) {
+    var iso = cur.toISOString().slice(0, 10), dow = cur.getUTCDay();
+    // Hanieh teaches Mon / Wed / Fri only.
+    if ((dow === 1 || dow === 3 || dow === 5) && !NO_CLASS[iso]) CLASS_DAYS.push({ iso: iso, dow: dow });
+  }
 
   var $ = function (id) { return document.getElementById(id); };
   var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
@@ -192,23 +198,6 @@
   });
   function easternDate(ms) { return fmt.format(new Date(ms)); }
 
-  function countClassDays(fromISO) {
-    var cur = new Date(fromISO + 'T12:00:00Z');
-    var end = new Date('2026-12-08T12:00:00Z');
-    var days = 0, mondays = 0;
-    while (cur <= end) {
-      var iso = cur.toISOString().slice(0, 10);
-      var dow = cur.getUTCDay();
-      // Hanieh teaches Mon / Wed / Fri only.
-      if ((dow === 1 || dow === 3 || dow === 5) && !NO_CLASS[iso]) {
-        days++;
-        if (dow === 1) mondays++;
-      }
-      cur = new Date(cur.getTime() + 86400000);
-    }
-    return { days: days, mondays: mondays };
-  }
-
   var fired = false;
   function tick() {
     var now = Date.now();
@@ -216,13 +205,22 @@
 
     $('sabbdays').textContent = Math.round((SABB_END - TARGET) / 86400000);
 
+    // Progress is measured in class days, and today's class counts as done.
+    var today = easternDate(now), done = 0, mondaysLeft = 0;
+    CLASS_DAYS.forEach(function (c) {
+      if (c.iso <= today) done++;
+      else if (c.dow === 1) mondaysLeft++;
+    });
+    var total = CLASS_DAYS.length, pct = done / total * 100;
+    $('dayof').textContent = 'day ' + done + ' of ' + total;
+    $('pct').textContent = (Math.round(pct * 10) / 10) + '%';
+    $('fill').style.width = pct + '%';
+    $('classdays').textContent = total - done;
+    $('mondays').textContent = mondaysLeft;
+
     if (left <= 0) {
       document.body.classList.add('done');
-      $('pct').textContent = '100%';
-      $('fill').style.width = '100%';
-      $('classdays').textContent = '0';
       $('weeks').textContent = '0';
-      $('mondays').textContent = '0';
       if (!fired) { fired = true; burst(240); }
       return;
     }
@@ -233,13 +231,6 @@
     $('m').textContent = pad(Math.floor(sec / 60) % 60);
     $('s').textContent = pad(sec % 60);
 
-    var pct = Math.max(0, Math.min(100, ((now - START) / (TARGET - START)) * 100));
-    $('pct').textContent = pct.toFixed(1) + '%';
-    $('fill').style.width = pct + '%';
-
-    var c = countClassDays(easternDate(now));
-    $('classdays').textContent = c.days;
-    $('mondays').textContent = c.mondays;
     $('weeks').textContent = Math.ceil(sec / 604800);
   }
 
