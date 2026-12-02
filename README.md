@@ -1,7 +1,7 @@
 # Hanieh's Sabbatical Countdown
 
 A single-page countdown to Hanieh's **last class at the University of Delaware**, the exam
-on Monday, December 7, 2026 (assumed to end at 5:00 p.m. ET), the moment a nine-month
+on Monday, December 7, 2026 (ends 4:00 p.m. ET), the moment a nine-month
 sabbatical begins.
 
 Everything lives in `index.html`: no build step, no dependencies, no tracking.
