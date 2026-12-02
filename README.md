@@ -1,19 +1,18 @@
 # Hanieh's Sabbatical Countdown
 
-A single-page countdown to the **last day of classes at the University of Delaware**
-(Tuesday, December 8, 2026, 10:00 p.m. ET), the moment a nine-month sabbatical begins.
+A single-page countdown to Hanieh's **last class at the University of Delaware**, the exam
+on Monday, December 7, 2026 (assumed to end at 5:00 p.m. ET), the moment a nine-month
+sabbatical begins.
 
 Everything lives in `index.html`: no build step, no dependencies, no tracking.
 
 ## What it shows
 
 - Live days / hours / minutes / seconds to the final class bell
-- Semester progress bar measured in class days: 40 Mon/Wed/Fri classes, Wed Aug 26 to
-  Fri Dec 4, skipping Labor Day (Sep 7), Thanksgiving week, and Mon Dec 7 (assumed
-  not to meet)
-- Class days remaining
-- Weeks left, Mondays left
-- Sabbatical span: Dec 8, 2026 → Wed Aug 25, 2027, the assumed first day of Fall 2027
+- Semester progress bar measured in class days: 41 Mon/Wed/Fri classes, Wed Aug 26 to
+  Mon Dec 7, skipping Labor Day (Sep 7) and Thanksgiving week
+- Classes remaining, plus the last two: Fri Dec 4 (exam prep) and Mon Dec 7 (the exam)
+- Sabbatical span: Dec 7, 2026 → Wed Aug 25, 2027, the assumed first day of Fall 2027
   (last Wednesday of August; UD hasn't published the 2027-28 calendar yet)
 - Confetti (click anywhere for more; a big burst when the clock hits zero)
 

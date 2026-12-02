@@ -126,7 +126,7 @@
   <header>
     <span class="kicker">University of Delaware &middot; Fall 2026</span>
     <h1>Hanieh's Sabbatical Countdown</h1>
-    <p class="sub">Until the <b>last day of classes</b>, and the first day of nine months off.</p>
+    <p class="sub">Until her <b>last class</b>, and the first day of nine months off.</p>
   </header>
 
   <div class="clock" id="clock">
@@ -138,28 +138,27 @@
 
   <div class="celebrate" id="celebrate">🎉 Class dismissed.<br>Sabbatical begins. 🎉</div>
 
-  <p class="target">Target: <strong>Tuesday, December 8, 2026 &middot; 10:00 p.m. ET</strong>, when classes end.<br>
-  Her last lecture lands earlier: <strong>Friday, December 4</strong>.</p>
+  <p class="target">Target: <strong>Monday, December 7, 2026 &middot; 5:00 p.m. ET</strong>, when the final exam wraps up.</p>
 
   <div class="bar-block">
     <div class="bar-top"><span>Semester progress: <span id="dayof">--</span></span><span class="pct" id="pct">0%</span></div>
     <div class="bar"><div class="fill" id="fill"></div></div>
-    <div class="bar-ends"><span>Aug 26: first class</span><span>Dec 4: last class</span></div>
+    <div class="bar-ends"><span>Aug 26: first class</span><span>Dec 7: the exam</span></div>
   </div>
 
   <div class="grid">
-    <div class="stat"><div class="big" id="classdays">--</div><div class="cap">class days left<br><span>Mon &middot; Wed &middot; Fri, minus holidays</span></div></div>
-    <div class="stat"><div class="big" id="weeks">--</div><div class="cap">weeks to go</div></div>
-    <div class="stat"><div class="big" id="mondays">--</div><div class="cap">Mondays left in the semester</div></div>
+    <div class="stat"><div class="big" id="classdays">--</div><div class="cap">classes left<br><span>Mon &middot; Wed &middot; Fri, minus holidays</span></div></div>
+    <div class="stat"><div class="big">Fri, Dec 4</div><div class="cap">exam prep<br><span>second-to-last class</span></div></div>
+    <div class="stat"><div class="big">Mon, Dec 7</div><div class="cap">the exam<br><span>last class, then freedom</span></div></div>
   </div>
 
   <section class="sabb">
     <h2>Then: the nine-month sabbatical 🌤️</h2>
-    <p>From the moment that last class lets out, Hanieh is off the teaching clock until Fall 2027 rolls around: no syllabi, no office hours, no 8 a.m. sections. At 259 days, that is almost three summer vacations back to back.</p>
+    <p>From the moment that last class lets out, Hanieh is off the teaching clock until Fall 2027 rolls around: no syllabi, no office hours, no 8 a.m. sections. At <span id="sabbdays2">261</span> days, that is almost three summer vacations back to back.</p>
     <div class="span">
-      <span class="chip">Begins <b>Tue, Dec 8, 2026</b></span>
+      <span class="chip">Begins <b>Mon, Dec 7, 2026</b></span>
       <span class="chip">Back <b>Wed, Aug 25, 2027</b></span>
-      <span class="chip"><b id="sabbdays">259</b> days of freedom</span>
+      <span class="chip"><b id="sabbdays">261</b> days of freedom</span>
     </div>
   </section>
 
@@ -168,8 +167,9 @@
 <script>
 (function () {
   // Fall 2026, University of Delaware.
-  // Classes end Tue Dec 8, 2026, 10:00 p.m. EST = 03:00 UTC Dec 9
-  var TARGET   = Date.UTC(2026, 11, 9, 3, 0, 0);
+  // Her last class is the exam on Mon Dec 7, 2026. It ends at 5:00 p.m. EST
+  // (= 22:00 UTC); change the hour here if the exam ends at a different time.
+  var TARGET   = Date.UTC(2026, 11, 7, 22, 0, 0);
   // Back to teaching: first day of Fall 2027, assumed to be the last Wednesday
   // of August (Wed Aug 25, 2027, 8:00 a.m. EDT). UD hasn't published it yet.
   var SABB_END = Date.UTC(2027, 7, 25, 12, 0, 0);
@@ -177,13 +177,13 @@
   // Mon / Wed / Fri days with no class (Eastern dates).
   var NO_CLASS = {
     '2026-09-07': 1,                                   // Labor Day
-    '2026-11-23': 1, '2026-11-25': 1, '2026-11-27': 1, // Thanksgiving break
-    '2026-12-07': 1                                    // assumed: her course doesn't meet the Monday before classes end
+    '2026-11-23': 1, '2026-11-25': 1, '2026-11-27': 1  // Thanksgiving break
   };
 
-  // Every class day of the term, first (Wed Aug 26) to last (Fri Dec 4): 40 in all.
+  // Every class day of the term, first (Wed Aug 26) to last (Mon Dec 7, the exam): 41 in all.
+  // Fri Dec 4 is exam prep.
   var CLASS_DAYS = [];
-  for (var cur = new Date('2026-08-26T12:00:00Z'); cur <= new Date('2026-12-08T12:00:00Z'); cur = new Date(cur.getTime() + 86400000)) {
+  for (var cur = new Date('2026-08-26T12:00:00Z'); cur <= new Date('2026-12-07T12:00:00Z'); cur = new Date(cur.getTime() + 86400000)) {
     var iso = cur.toISOString().slice(0, 10), dow = cur.getUTCDay();
     // Hanieh teaches Mon / Wed / Fri only.
     if ((dow === 1 || dow === 3 || dow === 5) && !NO_CLASS[iso]) CLASS_DAYS.push({ iso: iso, dow: dow });
@@ -203,24 +203,19 @@
     var now = Date.now();
     var left = TARGET - now;
 
-    $('sabbdays').textContent = Math.round((SABB_END - TARGET) / 86400000);
+    $('sabbdays').textContent = $('sabbdays2').textContent = Math.round((SABB_END - TARGET) / 86400000);
 
     // Progress is measured in class days, and today's class counts as done.
-    var today = easternDate(now), done = 0, mondaysLeft = 0;
-    CLASS_DAYS.forEach(function (c) {
-      if (c.iso <= today) done++;
-      else if (c.dow === 1) mondaysLeft++;
-    });
+    var today = easternDate(now), done = 0;
+    CLASS_DAYS.forEach(function (c) { if (c.iso <= today) done++; });
     var total = CLASS_DAYS.length, pct = done / total * 100;
     $('dayof').textContent = 'day ' + done + ' of ' + total;
     $('pct').textContent = (Math.round(pct * 10) / 10) + '%';
     $('fill').style.width = pct + '%';
     $('classdays').textContent = total - done;
-    $('mondays').textContent = mondaysLeft;
 
     if (left <= 0) {
       document.body.classList.add('done');
-      $('weeks').textContent = '0';
       if (!fired) { fired = true; burst(240); }
       return;
     }
@@ -230,8 +225,6 @@
     $('h').textContent = pad(Math.floor(sec / 3600) % 24);
     $('m').textContent = pad(Math.floor(sec / 60) % 60);
     $('s').textContent = pad(sec % 60);
-
-    $('weeks').textContent = Math.ceil(sec / 604800);
   }
 
   tick();
